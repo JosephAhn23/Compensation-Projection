@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compensation Projection - Codeforces Rank Mapping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .codeforces-input {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .result-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-card strong {
+            display: block;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .info-card span {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .table-section {
+            margin-top: 40px;
+        }
+
+        .table-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .highlight {
+            background: #fff3cd !important;
+            animation: highlight 0.5s ease-out;
+        }
+
+        @keyframes highlight {
+            0% {
+                background: #ffeb3b;
+            }
+            100% {
+                background: #fff3cd;
+            }
+        }
+
+        .rating-display {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .rating-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .newbie { background: #808080; color: white; }
+        .pupil { background: #008000; color: white; }
+        .specialist { background: #03a89e; color: white; }
+        .expert { background: #0000ff; color: white; }
+        .candidate-master { background: #aa00aa; color: white; }
+        .master { background: #ff8c00; color: white; }
+        .international-master { background: #ff8c00; color: white; }
+        .grandmaster { background: #ff0000; color: white; }
+        .international-grandmaster { background: #ff0000; color: white; }
+        .legendary-grandmaster { background: #ff0000; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Compensation Projection</h1>
+            <p>Map your Codeforces rank to potential compensation</p>
+        </div>
+
+        <div class="content">
+            <!-- Codeforces Input Section -->
+            <div class="codeforces-input">
+                <h2 style="margin-bottom: 20px; color: #333;">Enter your Codeforces rating:</h2>
+                <div class="input-group">
+                    <input type="number" id="cfRating" placeholder="Enter your Codeforces rating (e.g., 1800)" min="0" max="4000">
+                    <button onclick="calculateProjection()">Calculate Projection</button>
+                </div>
+                <div id="result" class="result"></div>
+            </div>
+
+            <!-- Compensation Table -->
+            <div class="table-section">
+                <h2>Compensation Rankings</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Cohort</th>
+                            <th>Lower-End Median TC (CAD)</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="row-1">
+                            <td><span class="rank-badge">1</span></td>
+                            <td><strong>IOI Gold Medalist</strong></td>
+                            <td><strong>$150,000</strong></td>
+                            <td>Top quant/dev roles in Canada; US offers much higher but this is Canadian lower bound.</td>
+                        </tr>
+                        <tr id="row-2">
+                            <td><span class="rank-badge">2</span></td>
+                            <td><strong>IMO Gold Medalist</strong></td>
+                            <td><strong>$140,000</strong></td>
+                            <td>Often choose academia/PhD first, but quant/research roles in Canada still pay well.</td>
+                        </tr>
+                        <tr id="row-3">
+                            <td><span class="rank-badge">3</span></td>
+                            <td><strong>IOI Silver Medalist</strong></td>
+                            <td><strong>$110,000</strong></td>
+                            <td>Strong candidate for FAANG/unicorn SWE in Canadian offices.</td>
+                        </tr>
+                        <tr id="row-4">
+                            <td><span class="rank-badge">4</span></td>
+                            <td><strong>IMO Silver Medalist</strong></td>
+                            <td><strong>$105,000</strong></td>
+                            <td>Mix of data science, quant, research engineering roles in Canada.</td>
+                        </tr>
+                        <tr id="row-5">
+                            <td><span class="rank-badge">5</span></td>
+                            <td><strong>Waterloo CS/SE Co-op Grad (Top Tier)</strong></td>
+                            <td><strong>$100,000</strong></td>
+                            <td>Strong co-op pedigree, often multiple big-tech internships, high full-time conversion.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Codeforces rating to rank mapping
+        function getCodeforcesRank(rating) {
+            if (rating >= 3000) return { name: 'Legendary Grandmaster', class: 'legendary-grandmaster' };
+            if (rating >= 2600) return { name: 'International Grandmaster', class: 'international-grandmaster' };
+            if (rating >= 2400) return { name: 'Grandmaster', class: 'grandmaster' };
+            if (rating >= 2300) return { name: 'International Master', class: 'international-master' };
+            if (rating >= 2100) return { name: 'Master', class: 'master' };
+            if (rating >= 1900) return { name: 'Candidate Master', class: 'candidate-master' };
+            if (rating >= 1600) return { name: 'Expert', class: 'expert' };
+            if (rating >= 1400) return { name: 'Specialist', class: 'specialist' };
+            if (rating >= 1200) return { name: 'Pupil', class: 'pupil' };
+            return { name: 'Newbie', class: 'newbie' };
+        }
+
+        // Map Codeforces rating to compensation cohort
+        function mapRatingToCohort(rating) {
+            // This is a rough mapping - adjust based on your understanding
+            if (rating >= 2400) {
+                // Grandmaster+ level - comparable to IOI Gold
+                return {
+                    cohort: 'IOI Gold Medalist',
+                    tc: '$150,000',
+                    rowId: 'row-1',
+                    notes: 'Top quant/dev roles in Canada; US offers much higher but this is Canadian lower bound.'
+                };
+            } else if (rating >= 2100) {
+                // Master level - comparable to IMO Gold
+                return {
+                    cohort: 'IMO Gold Medalist',
+                    tc: '$140,000',
+                    rowId: 'row-2',
+                    notes: 'Often choose academia/PhD first, but quant/research roles in Canada still pay well.'
+                };
+            } else if (rating >= 1900) {
+                // Candidate Master - comparable to IOI Silver
+                return {
+                    cohort: 'IOI Silver Medalist',
+                    tc: '$110,000',
+                    rowId: 'row-3',
+                    notes: 'Strong candidate for FAANG/unicorn SWE in Canadian offices.'
+                };
+            } else if (rating >= 1600) {
+                // Expert - comparable to IMO Silver
+                return {
+                    cohort: 'IMO Silver Medalist',
+                    tc: '$105,000',
+                    rowId: 'row-4',
+                    notes: 'Mix of data science, quant, research engineering roles in Canada.'
+                };
+            } else if (rating >= 1400) {
+                // Specialist - comparable to top tier Waterloo grad
+                return {
+                    cohort: 'Waterloo CS/SE Co-op Grad (Top Tier)',
+                    tc: '$100,000',
+                    rowId: 'row-5',
+                    notes: 'Strong co-op pedigree, often multiple big-tech internships, high full-time conversion.'
+                };
+            } else {
+                // Below Specialist - below Waterloo SWE
+                return {
+                    cohort: 'Below Waterloo SWE',
+                    tc: 'N/A',
+                    rowId: null,
+                    notes: 'Rating is below the threshold for top-tier compensation cohorts. Focus on improving your competitive programming skills to reach higher tiers.'
+                };
+            }
+        }
+
+        function calculateProjection() {
+            const rating = parseInt(document.getElementById('cfRating').value);
+            const resultDiv = document.getElementById('result');
+
+            if (!rating || rating < 0 || rating > 4000) {
+                resultDiv.innerHTML = '<p style="color: red;">Please enter a valid Codeforces rating (0-4000)</p>';
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            const rank = getCodeforcesRank(rating);
+            const projection = mapRatingToCohort(rating);
+
+            // Remove previous highlights
+            document.querySelectorAll('tbody tr').forEach(row => {
+                row.classList.remove('highlight');
+            });
+
+            // Highlight the matched row (if there is one)
+            if (projection.rowId) {
+                setTimeout(() => {
+                    const matchedRow = document.getElementById(projection.rowId);
+                    if (matchedRow) {
+                        matchedRow.classList.add('highlight');
+                        matchedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
+            }
+
+            resultDiv.innerHTML = `
+                <h3>Your Projection</h3>
+                <div class="rating-display">
+                    <strong>Codeforces Rating:</strong> ${rating}
+                    <span class="rating-badge ${rank.class}">${rank.name}</span>
+                </div>
+                <div class="result-info">
+                    <div class="info-card">
+                        <strong>Projected Cohort</strong>
+                        <span>${projection.cohort}</span>
+                    </div>
+                    ${projection.tc !== 'N/A' ? `
+                    <div class="info-card">
+                        <strong>Lower-End Median TC</strong>
+                        <span>${projection.tc}</span>
+                    </div>
+                    ` : ''}
+                    <div class="info-card" style="grid-column: 1 / -1;">
+                        <strong>Notes</strong>
+                        <span>${projection.notes}</span>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // Allow Enter key to trigger calculation
+        document.getElementById('cfRating').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateProjection();
+            }
+        });
+    </script>
+</body>
+</html>
